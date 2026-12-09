@@ -91,23 +91,32 @@ accepts it, and retries for as long as the TMS is down. Each request is signed w
 
 ## Install
 
-On an Ubuntu/Debian server with Docker, and an A record for `tms.<your domain>` pointing at it:
+On an Ubuntu/Debian server, with an A record for `tms.<your domain>` pointing at it:
 
 ```bash
-git clone https://github.com/neofinn/kokal-tms.git /opt/kokal-tms
-cd /opt/kokal-tms/deploy
-cp .env.example .env    # set DOMAIN, PUBLIC_URL, APP_SECRET (openssl rand -hex 32) and SETUP_CODE (openssl rand -hex 5)
-docker compose up -d --build
+curl -fsSL https://raw.githubusercontent.com/neofinn/kokal-tms/main/get.sh | sudo bash -s tms.<your domain>
 ```
 
-Open `https://tms.<your domain>`, enter the setup code, and create your company and first admin. Then fill in
-**Settings** (address, MC and USDOT numbers, terms), add your team, and link the CRM.
+This downloads the TMS to `/opt/kokal-tms` and runs `deploy/install.sh`, which:
+* installs Docker if needed;
+* writes `deploy/.env` with a new `APP_SECRET` and setup code, kept on later runs;
+* starts the TMS;
+* schedules nightly backups to `/var/backups/kokal-tms`.
 
-This compose file runs its own Caddy on ports 80 and 443. To run the TMS on the CRM's server, start only the `tms`
-service there and add a `tms.<your domain>` block to the CRM's Caddyfile that proxies to it.
+It's safe to run again. Run the same line without the address to update.
 
-Back up the `tms-data` Docker volume: it holds the database and the uploaded files. Don't change `APP_SECRET` once
-set: it signs everyone out and the CRM link needs a new secret.
+**On the same server as Kokal CRM** (found in `/opt/kokal-crm`), the TMS opens no new ports: it joins the CRM's
+`kokal-web` Docker network, and the CRM's Caddy serves its HTTPS. The installer writes the site to
+`/etc/kokal/caddy-sites/tms.caddy`, outside the CRM folder, so CRM updates keep it. If the CRM is older than this
+feature, the installer updates the CRM first. **On its own server**, the TMS runs its own Caddy on ports 80 and 443
+(`deploy/docker-compose.yml`).
+
+Then open `https://tms.<your domain>` and enter the setup code (`grep SETUP_CODE /opt/kokal-tms/deploy/.env`) to create
+your company and first admin. Fill in **Settings** (address, MC and USDOT numbers, terms), add your team, and link the
+CRM.
+
+Don't change `APP_SECRET` once it's set: everyone is signed out, and the CRM link needs a new secret. Don't delete the
+`tms-data` volume.
 
 ## Working on the code
 
