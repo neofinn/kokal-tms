@@ -1,0 +1,25 @@
+{
+  "name": "kokal-tms",
+  "version": "1.0.0",
+  "description": "Kokal TMS: loads, customers, carriers and vendors, rate confirmations, BOLs and invoices for North American freight. Linked to Kokal CRM.",
+  "main": "src/server.js",
+  "type": "module",
+  "private": true,
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/**/*.test.js\""
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "multer": "^2.5.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/neofinn/kokal-tms.git"
+  }
+}
