@@ -1,6 +1,9 @@
 # Kokal TMS on the same server as Kokal CRM: the CRM's Caddy serves HTTPS for it.
 # install.sh uses this file when it finds the CRM in /opt/kokal-crm, and writes the site to
 # /etc/kokal/caddy-sites/tms.caddy, which the CRM's Caddyfile imports.
+# Its own project name: the CRM's compose folder is also called "deploy", and the two must never mix.
+name: kokal-tms
+
 services:
   tms:
     build: ..
