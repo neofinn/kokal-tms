@@ -32,3 +32,10 @@ test('secrets are made once and kept; updates keep settings and back up first', 
   assert.ok(get.indexOf('kokal-tms-backup') < get.indexOf('mv "$DIR" "$DIR.old"'));
   assert.match(read('deploy/backup.sh'), /VACUUM INTO/);
 });
+
+test('the TMS has its own compose project and never removes the CRM’s containers', () => {
+  for (const f of ['deploy/docker-compose.yml', 'deploy/docker-compose.with-crm.yml']) assert.match(read(f), /^name: kokal-tms$/m, f);
+  const install = read('deploy/install.sh');
+  assert.doesNotMatch(install, /--remove-orphans/);
+  assert.match(install, /cd "\$CRM\/deploy" && docker compose up -d\)/, 'starts the CRM if it is down');
+});

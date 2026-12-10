@@ -50,8 +50,13 @@ if [ -f "$CRM/deploy/docker-compose.yml" ]; then
     grep -q '^import /etc/caddy/sites/' "$CRM/deploy/Caddyfile" || die "The CRM update didn't add the site import. Merge the CRM's TMS-link change first, then run this again."
   fi
   setv COMPOSE_FILE docker-compose.with-crm.yml
-  docker network inspect kokal-web >/dev/null 2>&1 || (cd "$CRM/deploy" && docker compose up -d caddy >/dev/null)
-  cd "$HERE" && docker compose up -d --build --remove-orphans
+  # An earlier installer ran under the CRM's project name ("deploy") and removed the CRM's containers. Take our old
+  # container out of that project, then make sure the CRM (app and Caddy) is running. Its data is in volumes.
+  docker ps -aq --filter label=com.docker.compose.project=deploy --filter label=com.docker.compose.service=tms \
+    --filter "label=com.docker.compose.project.working_dir=$HERE" | xargs -r docker rm -f >/dev/null
+  (cd "$CRM/deploy" && docker compose up -d) || die "Kokal CRM didn't start. See: cd $CRM/deploy && docker compose logs"
+  ok "Kokal CRM is running"
+  cd "$HERE" && docker compose up -d --build
   mkdir -p /etc/kokal/caddy-sites
   printf '%s {\n\tencode gzip\n\treverse_proxy kokal-tms:3100\n}\n' "$DOMAIN" > /etc/kokal/caddy-sites/tms.caddy
   (cd "$CRM/deploy" && docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile </dev/null >/dev/null) \
@@ -59,7 +64,7 @@ if [ -f "$CRM/deploy/docker-compose.yml" ]; then
 else
   setv COMPOSE_FILE docker-compose.yml
   command -v ufw >/dev/null && ufw status | grep -q active && { ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null; }
-  cd "$HERE" && docker compose up -d --build --remove-orphans
+  cd "$HERE" && docker compose up -d --build
   ok "Running with its own HTTPS server on ports 80 and 443"
 fi
 

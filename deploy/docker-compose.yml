@@ -1,5 +1,8 @@
 # Kokal TMS in production: the app plus Caddy, which gets and renews the HTTPS certificate.
 # Copy .env.example to .env, set DOMAIN, then from this folder:  docker compose up -d --build
+# Its own project name: the CRM's compose folder is also called "deploy", and the two must never mix.
+name: kokal-tms
+
 services:
   tms:
     build: ..
